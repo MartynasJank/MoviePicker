@@ -32,7 +32,21 @@
     {{-- ================================================================ --}}
     {{-- ROULETTES TAB                                                     --}}
     {{-- ================================================================ --}}
-    @if($activeTab === 'roulettes')
+    @if($reportGeneratedAt)
+        <p class="text-xs text-gray-500 mb-6">Report updated {{ \Carbon\Carbon::parse($reportGeneratedAt)->diffForHumans() }}. History refreshes every few minutes; live rates update separately.
+            @if($reportRefreshing)<span data-report-refreshing class="text-accent">Updating report history…</span>@endif
+        </p>
+    @endif
+    @if(!$reportReady)
+        <div data-report-loading class="rounded-xl border border-white/10 bg-white/3 p-6" role="status" aria-live="polite">
+            <div class="flex items-center gap-3 text-white">
+                <svg class="w-5 h-5 text-accent motion-safe:animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" opacity=".25"/><path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span>Preparing this report</span>
+            </div>
+            <p class="mt-3 text-sm text-gray-400">This can take a few minutes. The page will update automatically when results are ready.</p>
+            <a href="{{ request()->fullUrl() }}" class="mt-3 inline-block text-sm text-accent">Refresh report</a>
+        </div>
+    @elseif($activeTab === 'roulettes')
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
             <div class="bg-white/3 border border-white/5 rounded-xl p-5">
@@ -734,7 +748,7 @@
             </table>
             @endif
         </div>
-        {{ $tmdb['recent']->links('admin.pagination') }}
+        {{ $tmdb['recent']->links('admin.cursor-pagination') }}
 
     @endif
 
@@ -742,6 +756,10 @@
 
 @section('scripts')
 <script>
+if (document.querySelector('[data-report-loading], [data-report-refreshing]')) {
+    window.setTimeout(function () { window.location.reload(); }, 10000);
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     var table = document.getElementById('visitors-table');
     if (!table) return;
