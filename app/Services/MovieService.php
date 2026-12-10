@@ -265,14 +265,24 @@ class MovieService
 
     public function getUserCountry(): string
     {
-        $ip = \Request::header('CF-Connecting-IP') ?: \Request::ip();
-        try {
-            $data = \Location::get($ip);
-        } catch (\Throwable) {
-            $data = null;
+        $edgeCountry = strtoupper(trim((string) \Request::header('CF-IPCountry')));
+        if (preg_match('/^[A-Z]{2}$/D', $edgeCountry) === 1 && $edgeCountry !== 'XX') {
+            return $edgeCountry;
         }
 
-        return $data->countryCode ?? 'LT';
+        $ip = \Request::header('CF-Connecting-IP') ?: \Request::ip();
+
+        return Cache::remember('visitor_country:' . sha1($ip), now()->addDay(), function () use ($ip): string {
+            try {
+                $data = \Location::get($ip);
+            } catch (\Throwable) {
+                $data = null;
+            }
+
+            $country = strtoupper((string) ($data->countryCode ?? ''));
+
+            return preg_match('/^[A-Z]{2}$/D', $country) === 1 && $country !== 'XX' ? $country : 'LT';
+        });
     }
 
     public function tvCreditFilter(int $minEpisodes = 5): \Closure

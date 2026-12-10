@@ -13,6 +13,11 @@ return [
 
     'driver' => Stevebauman\Location\Drivers\IpApi::class,
 
+    'http' => [
+        'timeout' => 1,
+        'connect_timeout' => 1,
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Driver Fallbacks
