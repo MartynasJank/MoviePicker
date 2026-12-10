@@ -72,3 +72,9 @@ jobs:
             php artisan route:cache
             php artisan view:cache
             php artisan reverb:restart
+            if [ ! -f /root/moviepicker-cron-before-admin-reports ]; then
+              crontab -l > /root/moviepicker-cron-before-admin-reports 2>/dev/null || true
+              chmod 600 /root/moviepicker-cron-before-admin-reports
+            fi
+            moviepicker_cron_entry='* * * * * /usr/sbin/runuser -u www-data -- /usr/bin/php8.4 /var/www/moviepicker/artisan admin:refresh-analytics > /dev/null 2>&1'
+            (crontab -l 2>/dev/null | grep -Fv '/var/www/moviepicker/artisan admin:refresh-analytics'; printf '%s\n' "$moviepicker_cron_entry") | crontab -

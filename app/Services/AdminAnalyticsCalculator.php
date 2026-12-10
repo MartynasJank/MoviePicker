@@ -6,7 +6,6 @@ use App\Models\PageView;
 use App\Models\TmdbRequestLog;
 use App\Models\User;
 use App\Support\TrafficSessionMetrics;
-use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -286,24 +285,6 @@ class AdminAnalyticsCalculator
 
             return $row;
         });
-    }
-
-    public function visitorsData(string $sort): Collection
-    {
-        $rows = $this->visitorRows($sort);
-
-        return $rows->map(function ($row) {
-            $user = $row->user;
-
-            return [
-                'hash' => $row->visitor_hash,
-                'bot' => $row->bot,
-                'page_count' => $row->page_count,
-                'last_seen' => Carbon::parse($row->last_seen)->timestamp,
-                'user_name' => $user?->name,
-                'user_id' => $row->user_id,
-            ];
-        })->values();
     }
 
     private function sessionMetrics(CarbonInterface $start, CarbonInterface $end): array
